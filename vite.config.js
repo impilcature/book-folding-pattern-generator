@@ -10,9 +10,11 @@ export default defineConfig({
   // Important for it to work on github actions
   base: BASE_URL,
 
+  build: { rollupOptions: { input: ['index.html', 'mmf.html'] } },
   plugins: [
-    sitemap({
-      hostname: HOSTNAME,
-    }),
+    BASE_URL &&
+      sitemap({
+        hostname: HOSTNAME,
+      }),
   ],
 });
