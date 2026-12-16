@@ -1,6 +1,8 @@
 # Book Folding Pattern Generator
 
-This fork adds printable, no-cut Measure, Mark and Fold (MMF) patterns and a Docker image build for self-hosting. Both generators process images in your browser. Once you print the template, you can fold the book without a device.
+Forked from [Book Folding Pattern Generator](https://github.com/derlin/book-folding-pattern-generator) by Lucy Linder ([@derlin](https://github.com/derlin)).
+
+This fork adds printable, no-cut Measure, Mark and Fold (MMF) templates and support for self-hosting with Docker and Portainer. Both generators process images in your browser. Once you print the template, you can fold the book without a device.
 
 | Open                                  | Use it to                                                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -36,6 +38,8 @@ For updates, build with a new tag and change the stack's `image` entry to match.
 The [Dockerfile](./Dockerfile) uses Node 24 Alpine to install locked dependencies, run tests and build both pages. Nginx Alpine serves the static files and license. The build sets file permissions and checks asset checksums and Nginx configuration. No database, persistent volume or Node server is required.
 
 The health check requests both pages every 30 seconds. Vite gives updated scripts new filenames, and [Nginx](./nginx.conf) sends `Cache-Control: no-store` to prevent stale assets. If an update looks unchanged, compare the running image tag and MMF footer version.
+
+![Original generator preview](./public/preview.png)
 
 ## Set up your book
 
@@ -90,8 +94,6 @@ python tests/check_pdf.py compact
 
 A 23 cm template printed on US Letter with a Brother HL-L2385DW. Both calibration rulers measured 50 mm, and the top and bottom guides lined up with the book. The finished folds still need a trial.
 
-## Original project and license
+## License
 
-Lucy Linder ([@derlin](https://github.com/derlin)) created the [original generator](https://github.com/derlin/book-folding-pattern-generator). This fork retains the [Apache 2.0 license with the Commons Clause condition](./LICENSE). Keep both notices with the software.
-
-![Original generator preview](./public/preview.png)
+This fork retains the [Apache 2.0 license with the Commons Clause condition](./LICENSE). Keep both notices with the software.
