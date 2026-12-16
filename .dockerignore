@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!mmf.html
+!tsconfig.json
+!vite.config.js
+!LICENSE
+!nginx.conf
+!public/
+!public/**
+!src/
+!src/**
+!tests/
+tests/**
+!tests/*.test.mjs

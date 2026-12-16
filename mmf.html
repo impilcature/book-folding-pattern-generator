@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="./favicon.svg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BookFold | Measure, Mark &amp; Fold</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #192f35;
+        --muted: #52666b;
+        --line: #d7dfdb;
+        --accent: #234b61;
+        --paper: #faf9f5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1260px;
+        padding: 32px 24px 64px;
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 16px 24px;
+        background: #fff;
+      }
+      header div {
+        max-width: 1212px;
+        margin: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      a {
+        color: var(--accent);
+      }
+      h1 {
+        font:
+          600 2.2rem/1.12 Georgia,
+          serif;
+        letter-spacing: -0.035em;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font:
+          600 1.25rem/1.35 Georgia,
+          serif;
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 0 0 15px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+        align-items: start;
+        gap: 20px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .panel + .panel {
+        margin-top: 16px;
+      }
+      fieldset {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 18px 0 0;
+        padding: 12px 0 0;
+        min-width: 0;
+      }
+      legend {
+        font-weight: 650;
+        padding-right: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px 12px;
+      }
+      label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      input[type='number'],
+      input[type='file'],
+      select {
+        width: 100%;
+        padding: 9px;
+        border: 1px solid #b9c8c7;
+        border-radius: 6px;
+        background: white;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.92rem;
+        margin-top: 4px;
+      }
+      input[type='range'] {
+        width: 100%;
+      }
+      input[type='checkbox'] {
+        margin-right: 6px;
+      }
+      button {
+        font: inherit;
+        font-weight: 650;
+        padding: 10px 13px;
+        border: 1px solid var(--accent);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: white;
+        width: 100%;
+        margin-top: 16px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: white;
+      }
+      #warnings {
+        color: #8c4225;
+        margin: 8px 0;
+        white-space: normal;
+      }
+      #summary {
+        font-weight: 650;
+        margin: 10px 0;
+      }
+      .table-wrap {
+        overflow: auto;
+        max-height: 530px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 8px 9px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        background: #eef2ef;
+        position: sticky;
+        top: 0;
+        white-space: nowrap;
+      }
+      .unsupported {
+        color: #a03825;
+        background: #fff4ee;
+      }
+      footer {
+        margin-top: 24px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      #printMeta {
+        margin: 8px 0;
+      }
+      .note {
+        margin-top: 12px;
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
+      @media (max-width: 800px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 22px 14px;
+        }
+        header {
+          padding: 12px 14px;
+        }
+        h1 {
+          font-size: 1.8rem;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          font-size: 10pt;
+        }
+        header,
+        form,
+        .tools,
+        footer,
+        .no-print {
+          display: none !important;
+        }
+        main {
+          padding: 0;
+          max-width: none;
+        }
+        .layout {
+          display: block;
+        }
+        .panel {
+          border: 0;
+          padding: 0;
+        }
+        .panel + .panel {
+          margin-top: 12px;
+        }
+        h1 {
+          font-size: 19pt;
+        }
+        .table-wrap {
+          overflow: visible;
+          max-height: none;
+        }
+        thead {
+          display: table-header-group;
+        }
+        th {
+          position: static;
+        }
+        tr {
+          break-inside: avoid;
+        }
+        canvas {
+          max-height: 100mm;
+          object-fit: contain;
+        }
+        #warnings {
+          color: #333;
+        }
+        th,
+        td {
+          padding: 4pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong>BookFold • MMF workspace</strong><a href="./">Original pattern generator</a>
+      </div>
+    </header>
+    <main>
+      <h1>Fit a pattern to your book</h1>
+      <p class="muted">Two marks per leaf. Metric measurements from the top edge.</p>
+      <div class="layout">
+        <form id="settings" class="panel">
+          <h2>Source image</h2>
+          <label for="file">Choose a silhouette (PNG, JPG, SVG)</label
+          ><input id="file" type="file" accept="image/*" />
+          <fieldset>
+            <legend>Book</legend>
+            <div class="grid">
+              <label
+                >Numbered page sides<input
+                  id="pages"
+                  type="number"
+                  value="400"
+                  min="2"
+                  max="4000"
+                  step="1"
+                  required
+              /></label>
+              <label
+                >First odd page number<input
+                  id="firstPage"
+                  type="number"
+                  value="1"
+                  min="1"
+                  max="99999"
+                  step="2"
+                  required
+              /></label>
+              <label
+                >Page height (cm)<input
+                  id="pageHeight"
+                  type="number"
+                  value="22"
+                  min="1"
+                  max="100"
+                  step=".1"
+                  required
+              /></label>
+              <label
+                >Page width (cm)<input
+                  id="pageWidth"
+                  type="number"
+                  value="15"
+                  min="1"
+                  max="100"
+                  step=".1"
+                  required
+              /></label>
+              <label
+                >Front reserve (leaves)<input
+                  id="reserveFront"
+                  type="number"
+                  value="10"
+                  min="0"
+                  max="1999"
+                  required
+              /></label>
+              <label
+                >Back reserve (leaves)<input
+                  id="reserveBack"
+                  type="number"
+                  value="10"
+                  min="0"
+                  max="1999"
+                  required
+              /></label>
+              <label
+                >Top margin (cm)<input
+                  id="top"
+                  type="number"
+                  value="1.5"
+                  min="0"
+                  max="100"
+                  step=".1"
+                  required
+              /></label>
+              <label
+                >Bottom margin (cm)<input
+                  id="bottom"
+                  type="number"
+                  value="1.5"
+                  min="0"
+                  max="100"
+                  step=".1"
+                  required
+              /></label>
+            </div>
+            <p class="note">
+              Two printed sides = one physical leaf. Count a consecutive span beginning on an odd
+              right-hand page.
+            </p>
+          </fieldset>
+          <fieldset>
+            <legend>Pattern</legend>
+            <div class="grid">
+              <label
+                >Dark threshold (0–255)<input
+                  id="threshold"
+                  type="number"
+                  value="128"
+                  min="0"
+                  max="255"
+                  required
+              /></label>
+              <label
+                >Graphic width (cm)<input
+                  id="templateWidth"
+                  type="number"
+                  value="15"
+                  min="1"
+                  max="100"
+                  step=".1"
+                  required
+              /></label>
+            </div>
+            <label class="note"
+              ><input id="invert" type="checkbox" />Light design on dark background</label
+            >
+            <label
+              >Folding method<select id="mode">
+                <option value="advanced" selected>Advanced MMF — no cutting (auto fit)</option>
+                <option value="strict">Reject (standard two-mark MMF)</option>
+                <option value="envelope">Approximate using outer silhouette</option>
+              </select></label
+            >
+            <p class="note">
+              Graphic width sets only the exported map's horizontal print size; it does not predict
+              the finished book's width.
+            </p>
+          </fieldset>
+          <button class="primary" type="submit">Generate pattern</button>
+        </form>
+        <div>
+          <section class="panel">
+            <h2>Folding preview</h2>
+            <label class="no-print"
+              >Preview display<select id="view">
+                <option value="grouped">Combined image slices (design)</option>
+                <option value="leaves">Actual leaf sequence (fold map)</option>
+              </select></label
+            >
+            <p id="summary" role="status" aria-live="polite"></p>
+            <canvas
+              id="preview"
+              width="1200"
+              height="650"
+              role="img"
+              aria-label="2D folding map, leaves horizontally and height vertically"
+            ></canvas>
+            <p class="muted" style="margin-top: 8px">
+              Blue: valid fold · Gold: approximated silhouette · Red: unsupported detail. Combined
+              view overlays consecutive leaf segments; actual leaf view and SVG show assigned folds.
+              Neither predicts the finished 3D appearance.
+            </p>
+            <p id="warnings" role="status" aria-live="polite"></p>
+            <div class="tools">
+              <button id="svgExport" disabled>Save size-defined SVG</button
+              ><button id="csvExport" disabled>Download measurements (CSV)</button
+              ><button id="print" disabled>Print measurement table</button>
+            </div>
+            <p class="note no-print">The measurement table is not a size-calibrated template.</p>
+          </section>
+          <section class="panel no-print">
+            <h2>Print folding template</h2>
+            <p>
+              One line per physical leaf, numbered by odd page, scaled to your measured book height.
+              Print on ordinary paper and check off each completed leaf.
+            </p>
+            <div class="grid">
+              <label
+                >Paper size<select id="paperSize">
+                  <option value="letter">US Letter (8.5 x 11 in)</option>
+                  <option value="legal">US Legal (8.5 x 14 in)</option>
+                  <option value="a4">A4 (210 x 297 mm)</option>
+                </select></label
+              ><label
+                >Line spacing<select id="linePitch">
+                  <option value="8">8 mm - compact</option>
+                  <option value="10">10 mm - standard</option>
+                  <option value="12">12 mm - spacious</option>
+                </select></label
+              >
+            </div>
+            <p id="templateStatus" role="status" class="note"></p>
+            <button id="templatePDF" class="primary" disabled>
+              Download actual-size folding template (PDF)
+            </button>
+            <p class="note">
+              Print at 100% / Actual Size, never Fit to Page. Check that both calibration rulers are
+              exactly 50 mm. If they are not, correct the printer settings before folding.
+            </p>
+          </section>
+          <section class="panel">
+            <h2>Measurement guide</h2>
+            <p id="printMeta" class="muted"></p>
+            <p>
+              Align the ruler zero at the top of the odd-numbered page's outer edge. Mark both
+              distances on that leaf, then fold the upper and lower corners toward the two marks.
+              Test a few leaves first; avoid forcing paper through the spine.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pattern leaf</th>
+                    <th>Image slice</th>
+                    <th>Book leaf</th>
+                    <th>Odd page</th>
+                    <th>Mark 1 (cm)</th>
+                    <th>Mark 2 (cm)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        MMF workspace extension, v0.4.1 · Original generator by
+        <a href="https://github.com/derlin/book-folding-pattern-generator">Lucy Linder (@derlin)</a
+        >. Images are processed locally in the browser.
+      </footer>
+    </main>
+    <script type="module" src="./src/mmf.js"></script>
+  </body>
+</html>

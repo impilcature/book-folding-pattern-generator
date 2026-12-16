@@ -8,9 +8,12 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "fmt": "prettier --write .",
-    "fmt-check": "prettier --check ."
+    "fmt-check": "prettier --check .",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "devDependencies": {
+    "playwright-core": "^1.66.0",
     "prettier": "^3.7.4",
     "typescript": "~5.9.3",
     "vite": "^7.3.0"
